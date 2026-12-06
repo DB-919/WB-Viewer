@@ -1,0 +1,10 @@
+V1.8 – Kurvenvergleich und Diagramm-Zoom
+=======================================
+Basis: V1.7. Der Loggerparser wurde unverändert übernommen.
+- Separater Kurvenvergleich mit bis zu 12 Dateien, CH1–CH4 je Datei, Kanal- und Mittelwertmodus.
+- Zeitliche Ausrichtung an Messbeginn, Temperatur, stabilem Sollband oder manueller Referenzzeit.
+- X/Y-Zoom per Rechteck, Zwei-Finger-Zoom und Pan für beide Ansichten.
+- Vergleichsstatistik mit Referenzmittelwertdifferenz, Zeit im Sollband, Überschwinger, Kanal-DeltaT.
+- CSV Messwerte/Statistik, PNG/SVG mit Legende, PDF/Druck.
+- Keine externen Bibliotheken, kein Upload, keine Speicherung des Vergleichs nach Neuladen.
+- Fehler beim Erstimport sichtbar, neue PWA-Cacheversion.

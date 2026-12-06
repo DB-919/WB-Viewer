@@ -1,0 +1,31 @@
+V2.0 – Temperatur-X und intelligente Kurvenausrichtung
+======================================================
+
+Neu:
+- Exakte Ausrichtung über eine frei vorgegebene Temperatur X.
+- Richtung des Temperaturdurchgangs: steigend, fallend oder automatisch.
+- Lineare Interpolation der exakten Temperatur-X-Durchgangszeit.
+- Automatisches Kurven-Matching gegen eine frei gewählte Referenzmessung.
+- Frei einstellbarer Matching-Suchbereich (Standard ±90 min).
+- Matching-Qualität in Prozent sowie erkannte Zeitverschiebung pro Messung.
+- Auto-Modus wählt je Messung Matching bzw. einen geeigneten thermischen Anker.
+- Einstellbare Mindestqualität für den automatischen Matching-Einsatz.
+- Verwendete Ausrichtung und Qualität zusätzlich in Vergleichsstatistik und CSV.
+- Neue V2.0-Einstellungen werden im *.wbcompare.json-Projekt gespeichert.
+
+Matching-Prinzip:
+- Nur zeitliche Verschiebung der Messung; keine vertikale Temperaturkorrektur.
+- Vergleich aus Kurvenform, Temperaturniveau, Steigungsverlauf und gültiger Überlappung.
+- Unterschiedliche Abtastraten werden durch zeitliche Interpolation berücksichtigt.
+- Erkannte Messlücken werden nicht überbrückt.
+
+Beibehalten:
+- V1.9 ΔT-Referenzdiagramm, Referenzband und speicherbare Vergleichsprojekte.
+- V1.8 Mehrdateivergleich und Zoom/Pan.
+- V1.7 X-/Y-Beschneidung.
+- V1.6 Importlogik und sämtliche 15 CH1–CH4-Kombinationen.
+- Originalmessdateien werden nicht verändert und nicht hochgeladen.
+
+Kompatibilität:
+- V1.9-Vergleichsprojekte mit schemaVersion 1 bleiben ladbar.
+- Fehlende V2.0-Einstellungen übernehmen die Standardwerte der neuen Oberfläche.
