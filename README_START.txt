@@ -1,4 +1,4 @@
-BECKER WB VIEWER WEBAPP V1.7
+BECKER WB VIEWER WEBAPP V1.8
 ==============================
 
 Vollständige Standalone-WebApp für Wärmebehandlungs-/Loggerdaten.
@@ -45,8 +45,42 @@ manifest.webmanifest   PWA-Metadaten für gehostete Nutzung
 service-worker.js      Offline-Cache bei gehosteter Nutzung
 icon-180.png           App-Icon iOS
 icon-512.png           PWA-App-Icon
-CHANGELOG_V1_7.txt     Änderungen dieser Version
+CHANGELOG_V1_8.txt     Änderungen dieser Version
 
 HINWEIS
 -------
 Bei direktem Öffnen per file:// funktioniert der Viewer vollständig. PWA-Installation/Service-Worker benötigen aus Browser-Sicherheitsgründen eine HTTP/HTTPS-Bereitstellung.
+
+NEU IN V1.8
+-----------
+Einzelmessung: Unter dem Diagrammkopf den Modus „Zoom / Bereich aufziehen“ wählen.
+Mit Maus oder Finger ein Rechteck ziehen. Bei einer nahezu waagerechten/senkrechten
+Bewegung wird nur die entsprechende Achse gezoomt. Zwei Finger in Zoom- oder
+Verschieben-Modus ändern beide Achsen. „Verschieben“ bewegt den Ausschnitt,
+„Gesamtansicht“ setzt die Grenzen zurück. Im Modus „Messwerte ansehen“
+bleiben Tooltip und bisherige Punktwahl verfügbar.
+
+Kurvenvergleich: Oben auf „Kurvenvergleich“ wechseln und bis zu 12 Dateien laden.
+Die Einzelmessung kann auch übernommen werden. Je Datei Kanäle und Name wählen.
+Im Modus „Gleicher Kanal“ wird nur der ausgewählte CH1–CH4 berücksichtigt;
+fehlende Kanäle werden gemeldet, nicht durch andere ersetzt. Mittelwert wird nur
+gebildet, wenn alle ausgewählten Kanäle an einem Messzeitpunkt gültig sind.
+Ausrichtung: Messbeginn, erste gemeinsame Zieltemperatur, Beginn eines stabilen
+Sollbereichs (alle gewählten Kanäle innerhalb Toleranz über Mindestdauer) oder
+manuelle Minuten seit Messbeginn. Bei nicht gefundenem Referenzpunkt wird die
+Messung ausgeschlossen und eine Meldung angezeigt. Negative Zeiten vor der
+Referenz sind möglich. Originalzeiten bleiben erhalten.
+
+Statistik: sichtbarer X-Bereich, optional zusätzlich Haltezeitfenster. Y-Grenzen
+wirken ausschließlich grafisch. Mittelwerte sind arithmetische Messpunktmittel.
+Zeit im Sollband ist die Summe gültiger benachbarter Intervalle mit beiden
+Endpunkten im Band (keine Interpolation, keine Überbrückung von Messlücken).
+Kanal-DeltaT: Differenz gleichzeitig gemessener Temperaturen aller ausgewählten
+Kanäle. Referenzvergleich: Differenz der Mittelwerte im gemeinsamen Zeitfenster,
+keine punktweise Differenzkurve und keine automatische QS-Freigabe.
+CSV-Messwerte enthält Originalzeit und relative Zeit; Statistik separat exportierbar.
+SVG/PNG enthält Diagramm und Legende; PDF über Browser-Druck inkl. Statistik.
+Die Vergleichsauswahl wird beim Neuladen nicht gespeichert.
+
+UPDATE: Alle Dateien der V1.8 gemeinsam ersetzen. Bei gehosteter PWA nach dem
+Update ggf. Seite schließen und erneut öffnen, damit der neue Cache aktiv wird.

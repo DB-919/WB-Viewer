@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="WB Viewer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Becker WB Viewer V1.7</title>
+<title>Becker WB Viewer V1.8</title>
 <style>
 :root{
   --bg:#f5f7fa;--panel:#fff;--text:#17202a;--muted:#6b7785;--border:#d9e0e7;
@@ -118,26 +118,32 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 20px 22p
   .chart-wrap{height:620px;border:0}.stats{margin:8px 0}.stat{border:1px solid #ddd}.legend{padding-top:6px}
 }
 
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.top-actions button{white-space:nowrap}.top-actions .active-pick{background:var(--accent-soft);border-color:var(--accent)}
+.gesture-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px}.gesture-toolbar label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:650}.gesture-toolbar select{max-width:100%}.gesture-toolbar .muted{flex:1;min-width:120px}
+.cmp-section{margin-top:12px}.cmp-drop{text-align:center;border-style:dashed;padding:18px}.cmp-drop.drag{background:var(--accent-soft);border-color:var(--accent)}.cmp-drop .muted{margin-top:6px}.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px 12px}.cmp-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#44505c;min-width:0}.cmp-grid .checkline{align-self:center}.cmp-grid input,.cmp-grid select{width:100%}.cmp-grid input[type=checkbox]{width:18px}.cmp-row{display:grid;grid-template-columns:auto minmax(150px,1.3fr) minmax(160px,1fr) minmax(100px,.6fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #e8edf1}.cmp-row input[type=text],.cmp-row input[type=number]{width:100%}.cmp-row .cmp-name{min-width:0}.cmp-row .muted{overflow-wrap:anywhere}.cmp-channels{display:flex;flex-wrap:wrap;gap:7px}.cmp-channels label{display:flex;align-items:center;gap:3px;font-size:12px}.cmp-row .manual-label{font-size:11px;color:var(--muted)}.cmp-row .cmp-status{font-size:11px;color:var(--muted);margin-top:4px}.cmp-table-wrap{overflow:auto;margin-top:8px}.cmp-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.cmp-table th,.cmp-table td{padding:9px 10px;border-bottom:1px solid #e8edf1;text-align:right}.cmp-table th:first-child,.cmp-table td:first-child{text-align:left;white-space:normal;min-width:140px}.cmp-table th{color:#52606d;background:#f5f7fa}.cmp-table td:first-child{font-weight:600}.cmp-stat-controls{margin-bottom:10px}#cmpChart{width:100%;height:100%;touch-action:pan-y}#cmpAlignHelp{margin:8px 0}.cmp-results p{margin-bottom:0}.cmp-status.warn{color:var(--warn)}
+@media(max-width:760px){input[type=text],input[type=number],select{font-size:16px}.topbar{flex-wrap:wrap;gap:10px}.top-actions{justify-content:flex-start}.cmp-row{grid-template-columns:auto minmax(0,1fr) auto}.cmp-row .cmp-channels,.cmp-row .manual-label{grid-column:2/-1}.cmp-row .cmp-remove{grid-column:3;grid-row:1}.gesture-toolbar label{flex-wrap:wrap}.cmp-table th,.cmp-table td{padding:7px}.cmp-row .cmp-name{grid-column:2;grid-row:1}}
+@media print{@page{size:A4 landscape;margin:10mm}.top-actions,.gesture-toolbar,#cmpDrop,#cmpMessages,#cmpContent>.panel:not(.cmp-results),.cmp-stat-controls{display:none!important}.cmp-table-wrap{overflow:visible}.cmp-table{font-size:9px;white-space:normal}.cmp-table th,.cmp-table td{padding:4px}.cmp-table th:first-child,.cmp-table td:first-child{min-width:0}.cmp-results{break-inside:avoid}.cmp-section{margin-top:8px}}
 </style>
 </head>
 <body>
 
   <header class="topbar">
     <div>
-      <h1>BECKER WB VIEWER <span>V1.7</span></h1>
+      <h1>BECKER WB VIEWER <span>V1.8</span></h1>
       <p>Wärmebehandlungsdaten einlesen · darstellen · markieren · exportieren</p>
     </div>
-    <button id="resetBtn" class="ghost" type="button">Zurücksetzen</button>
+    <div class="top-actions"><button id="singleTab" class="active-pick" type="button" aria-pressed="true">Einzelmessung</button><button id="compareTab" type="button" aria-pressed="false">Kurvenvergleich</button><button id="resetBtn" class="ghost" type="button">Zurücksetzen</button></div>
   </header>
 
   <main>
-    <section id="dropZone" class="dropzone" tabindex="0" aria-label="Wärmebehandlungsdatei auswählen oder hier ablegen">
+    <div id="singleView"><section id="dropZone" class="dropzone" tabindex="0" aria-label="Wärmebehandlungsdatei auswählen oder hier ablegen">
       <input id="fileInput" type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
       <div class="drop-icon">↥</div>
       <div><strong>WB-Datei auswählen</strong><br><span>oder TXT / CSV / TSV hier ablegen</span></div>
       <button id="pickBtn" type="button" class="primary">Datei auswählen</button>
     </section>
 
+    <div id="importError" class="notice hidden" role="alert"></div>
     <section id="workspace" class="hidden">
       <div class="filebar">
         <div><strong id="fileName">–</strong><div id="fileMeta" class="muted">–</div></div>
@@ -224,6 +230,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 20px 22p
             <button id="printBtn" type="button">Drucken / PDF</button>
           </div>
         </div>
+        <div class="gesture-toolbar"><label>Diagramm <select id="singleGesture"><option value="inspect">Messwerte ansehen</option><option value="zoom">Zoom / Bereich aufziehen</option><option value="pan">Verschieben</option></select></label><button id="singleFull" type="button">Gesamtansicht</button><span class="muted">Zoom: ziehen oder zwei Finger · Pan: ziehen</span></div>
         <div id="chartWrap" class="chart-wrap">
           <svg id="chart" role="img" aria-label="Temperaturverlauf"></svg>
           <div id="tooltip" class="tooltip hidden"></div>
@@ -232,7 +239,43 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 20px 22p
       </section>
 
       <div id="notice" class="notice hidden" role="status"></div>
+    </section></div>
+<section id="compareWorkspace" class="hidden">
+  <div class="filebar"><div><strong>Kurvenvergleich</strong><div class="muted">Mehrere Wärmebehandlungen auf einer gemeinsamen Zeitachse</div></div><div class="actions"><button id="cmpUseSingle" type="button" class="hidden">Einzelmessung übernehmen</button><button id="cmpAdd" class="primary" type="button">+ Messdateien</button><input id="cmpFiles" type="file" multiple accept=".txt,.csv,.tsv,text/plain,text/csv" hidden></div></div>
+  <section id="cmpDrop" class="card panel cmp-drop" tabindex="0">TXT / CSV / TSV hier ablegen oder <button id="cmpPick" type="button">Dateien auswählen</button><div class="muted">Alle Daten bleiben im Browser. Maximal 12 Messungen gleichzeitig.</div></section>
+  <div id="cmpMessages" class="notice hidden" role="status"></div>
+  <div id="cmpContent" class="hidden">
+    <section class="card panel cmp-section"><div class="panel-head inline-head"><div><h2>Messungen</h2><p>Messung aktivieren, benennen, Kanäle auswählen und Referenzzeit festlegen.</p></div><button id="cmpClear" type="button">Alle entfernen</button></div><div id="cmpList"></div></section>
+    <section class="card panel cmp-section"><div class="panel-head"><h2>Vergleich einstellen</h2><p>Die Ausrichtung verschiebt nur die Zeitachse. Originalmessungen bleiben unverändert.</p></div>
+      <div class="cmp-grid">
+        <label>Kurvenmodus<select id="cmpMode"><option value="all">Alle gewählten Kanäle</option><option value="channel">Gleicher Kanal je Messung</option><option value="mean">Mittelwert je Messung</option></select></label>
+        <label id="cmpChannelBox" class="hidden">Kanal<select id="cmpChannel"><option>CH1</option><option>CH2</option><option>CH3</option><option>CH4</option></select></label>
+        <label>Ausrichtung<select id="cmpAlign"><option value="start">Messbeginn = 0</option><option value="threshold">Erste Temperatur erreicht = 0</option><option value="hold">Beginn stabiler Sollbereich = 0</option><option value="manual">Manueller Referenzpunkt = 0</option></select></label>
+        <label>Zeitachse<select id="cmpUnit"><option value="min">Minuten</option><option value="h">Stunden</option></select></label>
+        <label>Referenztemperatur [°C]<input id="cmpTarget" type="number" step="0.1" value="525"></label>
+        <label id="cmpTolBox">Toleranz ± [K]<input id="cmpTol" type="number" min="0" step="0.1" value="5"></label>
+        <label id="cmpStableBox">Mindestdauer im Sollbereich [min]<input id="cmpStable" type="number" min="0" step="0.1" value="5"></label>
+        <label>Referenzmessung<select id="cmpReference"></select></label>
+        <label class="checkline"><input id="cmpBand" type="checkbox"> Sollbereich einblenden</label>
+        <label class="checkline"><input id="cmpPre" type="checkbox" checked> Zeit vor Referenz anzeigen</label>
+      </div>
+      <p class="muted" id="cmpAlignHelp"></p>
+      <div class="crop-divider">Ausschnitt (Zeit immer in Minuten)</div>
+      <div class="cmp-grid"><label>X-Start [min]<input id="cmpX0" type="number" step="any" placeholder="Auto"></label><label>X-Ende [min]<input id="cmpX1" type="number" step="any" placeholder="Auto"></label><label>Y-Min [°C]<input id="cmpY0" type="number" step="any" placeholder="Auto"></label><label>Y-Max [°C]<input id="cmpY1" type="number" step="any" placeholder="Auto"></label></div>
     </section>
+    <section class="card chart-card cmp-section">
+      <div class="chart-head"><div><h2>Gemeinsamer Temperaturverlauf</h2><div id="cmpRange" class="muted"></div></div><div class="actions"><button id="cmpPng">PNG</button><button id="cmpSvg">SVG</button><button id="cmpCsv">CSV Messwerte</button><button id="cmpStatsCsv">CSV Statistik</button><button id="cmpPrint">Drucken / PDF</button></div></div>
+      <div class="gesture-toolbar"><label>Diagramm <select id="cmpGesture"><option value="inspect">Messwerte ansehen</option><option value="zoom">Zoom / Bereich aufziehen</option><option value="pan">Verschieben</option></select></label><button id="cmpReset">Gesamtansicht</button><span class="muted">Zoom: ziehen oder zwei Finger · Pan: ziehen</span></div>
+      <div id="cmpWrap" class="chart-wrap"><svg id="cmpChart" role="img" aria-label="Vergleich der Temperaturverläufe"></svg><div id="cmpTip" class="tooltip hidden"></div></div><div id="cmpLegend" class="legend"></div>
+    </section>
+    <section class="card panel cmp-section cmp-results"><div class="panel-head"><h2>Vergleichsstatistik</h2><p>Auswertung im sichtbaren X-Bereich, optional zusätzlich auf eine Haltephase begrenzt. Y-Zoom blendet nur grafisch aus.</p></div>
+      <div class="cmp-grid cmp-stat-controls"><label class="checkline"><input id="cmpHold" type="checkbox"> Auswertung auf Haltephase begrenzen</label><label>Von [min]<input id="cmpHold0" type="number" step="any" value="0"></label><label>Bis [min]<input id="cmpHold1" type="number" step="any" value="180"></label></div>
+      <div id="cmpStatNote" class="muted"></div><div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Messung / Kurve</th><th>Referenz ab [min]</th><th>Ziel erreicht [min]</th><th>Punkte</th><th>Min [°C]</th><th>Max [°C]</th><th>Ø [°C]</th><th>Spanne [K]</th><th>Zeit im Band [min]</th><th>Über Soll [K]</th><th>Δ Ø zur Ref. [K]</th><th>Max. Kanal-ΔT [K]</th><th>Ø Kanal-ΔT [K]</th></tr></thead><tbody id="cmpStats"></tbody></table></div>
+      <p class="muted">Ø = arithmetischer Mittelwert der Messpunkte. Kanal-ΔT = Tmax − Tmin bei gleichzeitig gültigen Werten aller gewählten Kanäle (mind. 2). Ziel erreicht = erste gemeinsame Zieltemperatur seit Original-Messbeginn. Zeit im Band = Summe benachbarter gültiger Messintervalle mit beiden Werten im Sollband, ohne Messlücken. Über Soll = positive Differenz zwischen Maximum und Sollwert. Δ Ø vergleicht Mittelwerte gleicher Kurvenart nur im gemeinsamen Zeitfenster; keine automatische QS-Freigabe.</p>
+    </section>
+  </div>
+</section>
+
   </main>
 
   <footer>Alle Messdaten werden ausschließlich lokal im Browser verarbeitet. Es findet kein Upload statt.</footer>
@@ -539,6 +582,61 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 20px 22p
 
 </script>
 <script>
+/* Shared mouse/touch interaction for both SVG charts. */
+window.WBGestures = function({svg,wrap,mode,onRange,onReset,onInspect,onLeave,onPick}) {
+  const pointers=new Map(); let gesture=null, overlay=null;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function plot(){try{return JSON.parse(svg.dataset.plot||'null')}catch{return null}}
+  function point(e,p){const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)*p.w/r.width,y:(e.clientY-r.top)*p.h/r.height};}
+  function inside(q,p){return q.x>=p.m.l&&q.x<=p.w-p.m.r&&q.y>=p.m.t&&q.y<=p.h-p.m.b;}
+  function bounded(q,p){return {x:clamp(q.x,p.m.l,p.w-p.m.r),y:clamp(q.y,p.m.t,p.h-p.m.b)}}
+  function values(q,p){return {x:(p.xMin+(q.x-p.m.l)/(p.w-p.m.l-p.m.r)*(p.xMax-p.xMin))/p.factor,y:p.y1-(q.y-p.m.t)/(p.h-p.m.t-p.m.b)*(p.y1-p.y0)}}
+  function remove(){if(overlay)overlay.remove();overlay=null;}
+  function rectangle(a,b){if(!overlay){overlay=document.createElementNS('http://www.w3.org/2000/svg','rect');overlay.setAttribute('fill','#2563eb');overlay.setAttribute('fill-opacity','.12');overlay.setAttribute('stroke','#2563eb');overlay.setAttribute('stroke-dasharray','5 3');overlay.setAttribute('pointer-events','none');overlay.setAttribute('data-gesture','true');svg.append(overlay)}for(const [k,v] of Object.entries({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y)}))overlay.setAttribute(k,v)}
+  function setMode(){const m=mode.value;svg.style.touchAction=m==='inspect'?'pan-y':'none';svg.style.cursor=m==='zoom'?'crosshair':m==='pan'?'grab':'';cancel()}
+  function cancel(){pointers.clear();gesture=null;remove();onLeave?.()}
+  mode.addEventListener('change',setMode);setMode();
+  svg.addEventListener('pointerdown',e=>{
+    const p=plot();if(!p)return;const q=point(e,p);if(!inside(q,p))return;
+    if(mode.value==='inspect'){onInspect?.(e);onPick?.(e);return;}
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    e.preventDefault();onLeave?.();svg.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,q);
+    if(pointers.size===1){gesture={p,a:q,b:q,kind:mode.value};}
+    else if(pointers.size===2){remove();const [a,b]=pointers.values();gesture={p,kind:'pinch',a,b,aa:a,bb:b};}
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(mode.value==='inspect'){onInspect?.(e);return;}
+    if(!gesture||!pointers.has(e.pointerId))return;
+    e.preventDefault();const p=gesture.p,q=bounded(point(e,p),p);pointers.set(e.pointerId,q);
+    if(gesture.kind==='pinch'){if(pointers.size===2)[gesture.aa,gesture.bb]=pointers.values();return;}
+    gesture.b=q;if(gesture.kind==='zoom')rectangle(gesture.a,q);
+  });
+  svg.addEventListener('pointerup',e=>{
+    if(!gesture||!pointers.has(e.pointerId))return;
+    const g=gesture,p=g.p;const q=bounded(point(e,p),p);pointers.set(e.pointerId,q);
+    if(g.kind==='pinch'&&pointers.size===2)[g.aa,g.bb]=pointers.values();
+    pointers.delete(e.pointerId);gesture=null;remove();pointers.clear();
+    const a=values(g.a,p),b=values(q,p),xmin=p.xMin/p.factor,xmax=p.xMax/p.factor;
+    if(g.kind==='zoom'){
+      const dx=Math.abs(q.x-g.a.x),dy=Math.abs(q.y-g.a.y);if(dx<8&&dy<8)return;
+      onRange({x0:dx>=8?Math.min(a.x,b.x):xmin,x1:dx>=8?Math.max(a.x,b.x):xmax,y0:dy>=8?Math.min(a.y,b.y):p.y0,y1:dy>=8?Math.max(a.y,b.y):p.y1});
+    }else if(g.kind==='pan'){
+      if(Math.hypot(q.x-g.a.x,q.y-g.a.y)<5)return;
+      onRange({x0:xmin+a.x-b.x,x1:xmax+a.x-b.x,y0:p.y0+a.y-b.y,y1:p.y1+a.y-b.y});
+    }else if(g.kind==='pinch'){
+      const d0=Math.hypot(g.a.x-g.b.x,g.a.y-g.b.y),d1=Math.hypot(g.aa.x-g.bb.x,g.aa.y-g.bb.y);if(d0<10||d1<10)return;
+      const k=clamp(d0/d1,.05,20),c0=values({x:(g.a.x+g.b.x)/2,y:(g.a.y+g.b.y)/2},p),c1=values({x:(g.aa.x+g.bb.x)/2,y:(g.aa.y+g.bb.y)/2},p);
+      onRange({x0:c0.x+(xmin-c1.x)*k,x1:c0.x+(xmax-c1.x)*k,y0:c0.y+(p.y0-c1.y)*k,y1:c0.y+(p.y1-c1.y)*k});
+    }
+  });
+  svg.addEventListener('pointercancel',cancel);svg.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))cancel()});
+  svg.addEventListener('pointerleave',()=>{if(!gesture)onLeave?.()});
+  svg.addEventListener('dblclick',e=>{if(mode.value!=='inspect'){e.preventDefault();onReset()}});
+  return {cancel,setMode};
+};
+
+</script>
+<script>
 (function(){
 'use strict';
 
@@ -603,7 +701,7 @@ function readFileBuffer(file){
 }
 
 async function loadFile(file){
-  showNotice('');
+  showNotice(''); $('importError').classList.add('hidden');
   try{
     if(!file)throw new Error('Keine Datei ausgewählt.');
     const buffer=await readFileBuffer(file);
@@ -613,6 +711,8 @@ async function loadFile(file){
     const parsed=WBParser.parseText(text,file.name);
 
     data=parsed; currentFile=file; aliases={};
+    $('cmpUseSingle').classList.remove('hidden');
+    els.xMin.value='';els.xMax.value='';els.yMin.value='';els.yMax.value='';
     parsed.channels.forEach(ch=>aliases[ch]=ch);
     els.fileName.textContent=file.name;
     const dur=parsed.rows.length?parsed.rows[parsed.rows.length-1].elapsedMin:0;
@@ -629,7 +729,7 @@ async function loadFile(file){
     showNotice(info.join(' '));
   }catch(err){
     console.error(err);
-    showNotice(`Datei konnte nicht geladen werden: ${err && err.message ? err.message : String(err)}`,'error');
+    $('importError').textContent=`Datei konnte nicht geladen werden: ${err && err.message ? err.message : String(err)}`; $('importError').classList.remove('hidden');
   }
 }
 
@@ -737,7 +837,8 @@ function renderStats(rows){
   if(hold.enabled) cards.push(['Haltezeit',`${fmt(hold.end-hold.start,1)} min`]);
   for(const ch of visibleChannels.slice(0,3)){
     const vals=rows.map(r=>r[ch]).filter(Number.isFinite); if(!vals.length)continue;
-    cards.push([channelLabel(ch),`${fmt(Math.min(...vals),1)} – ${fmt(Math.max(...vals),1)} °C`]);
+    let lo=Infinity,hi=-Infinity;for(const v of vals){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+    cards.push([channelLabel(ch),`${fmt(lo,1)} – ${fmt(hi,1)} °C`]);
   }
   els.stats.innerHTML=cards.slice(0,6).map(c=>`<div class="stat"><div class="k">${escapeHtml(c[0])}</div><div class="v">${escapeHtml(c[1])}</div></div>`).join('');
 }
@@ -749,7 +850,8 @@ function niceStep(range,target=6){
 }
 
 function renderChart(rows){
-  const w=Math.max(320,els.chartWrap.clientWidth), h=Math.max(280,els.chartWrap.clientHeight), m={l:68,r:24,t:30,b:52};
+  els.chart.removeAttribute('data-plot');
+  const w=Math.max(280,els.chartWrap.clientWidth), h=Math.max(280,els.chartWrap.clientHeight), m={l:68,r:24,t:30,b:52};
   els.chart.setAttribute('viewBox',`0 0 ${w} ${h}`);
 
   if(!visibleChannels.length){
@@ -773,9 +875,11 @@ function renderChart(rows){
   for(const b of bands){vals.push(b.target-b.tol,b.target+b.tol);}
 
   let y0=numValue(els.yMin), y1=numValue(els.yMax);
-  if(!Number.isFinite(y0))y0=Math.min(...vals);
-  if(!Number.isFinite(y1))y1=Math.max(...vals);
-  if(y1<=y0)y1=y0+1;
+  let autoMin=Infinity,autoMax=-Infinity;for(const v of vals){autoMin=Math.min(autoMin,v);autoMax=Math.max(autoMax,v)}
+  if(!Number.isFinite(autoMin)){autoMin=0;autoMax=1;}
+  if(!Number.isFinite(y0))y0=autoMin;
+  if(!Number.isFinite(y1))y1=autoMax;
+  if(y1<=y0){y0=autoMin;y1=autoMax;if(y1<=y0)y1=y0+1;showNotice('Ungültige Y-Grenzen: automatische Skalierung.');}
   if(numValue(els.yMin)===null || numValue(els.yMax)===null){
     const pad=Math.max(1,(y1-y0)*.06);
     if(numValue(els.yMin)===null)y0-=pad;
@@ -814,15 +918,15 @@ function renderChart(rows){
     }
   }
 
-  for(let y=Math.ceil(y0/yStep)*yStep;y<=y1+1e-9;y+=yStep){
+  for(let i=0,y=Math.ceil(y0/yStep)*yStep;i<30&&y<=y1+1e-9;i++,y+=yStep){
     const yy=py(y);
     parts.push(`<line x1="${m.l}" y1="${yy}" x2="${w-m.r}" y2="${yy}" stroke="#e6ebef"/>`);
-    parts.push(`<text x="${m.l-10}" y="${yy+4}" text-anchor="end" font-size="11" fill="#66727e">${fmt(y,Math.abs(yStep)<1?1:0)}</text>`);
+    parts.push(`<text x="${m.l-10}" y="${yy+4}" text-anchor="end" font-size="11" fill="#66727e">${fmt(y,Math.max(0,Math.min(6,-Math.floor(Math.log10(yStep)))))}</text>`);
   }
-  for(let x=Math.ceil(xMinAxis/xStep)*xStep;x<=xMaxAxis+1e-9;x+=xStep){
+  for(let i=0,x=Math.ceil(xMinAxis/xStep)*xStep;i<30&&x<=xMaxAxis+1e-9;i++,x+=xStep){
     const xx=px(x);
     parts.push(`<line x1="${xx}" y1="${m.t}" x2="${xx}" y2="${h-m.b}" stroke="#eef1f4"/>`);
-    parts.push(`<text x="${xx}" y="${h-m.b+20}" text-anchor="middle" font-size="11" fill="#66727e">${fmt(x,xStep<1?1:0)}</text>`);
+    parts.push(`<text x="${xx}" y="${h-m.b+20}" text-anchor="middle" font-size="11" fill="#66727e">${fmt(x,Math.max(0,Math.min(6,-Math.floor(Math.log10(xStep)))))}</text>`);
   }
 
   parts.push(`<line x1="${m.l}" y1="${h-m.b}" x2="${w-m.r}" y2="${h-m.b}" stroke="#77838f"/>`);
@@ -895,6 +999,7 @@ function chartPointer(ev){
 
 function setPickMode(mode){
   pickMode=pickMode===mode?null:mode;
+  if(pickMode && $('singleGesture').value!=='inspect'){$('singleGesture').value='inspect';$('singleGesture').dispatchEvent(new Event('change'));}
   els.pickHoldStart.classList.toggle('active-pick',pickMode==='start');
   els.pickHoldEnd.classList.toggle('active-pick',pickMode==='end');
   els.pickXStart.classList.toggle('active-pick',pickMode==='cropStart');
@@ -932,7 +1037,7 @@ function download(blob,name){
 function baseName(){return (currentFile?.name||'WB_Diagramm').replace(/\.[^.]+$/,'')}
 function svgBlob(){
   const clone=els.chart.cloneNode(true);
-  const c=clone.querySelector('#crosshair'); if(c)c.setAttribute('visibility','hidden');
+  const c=clone.querySelector('#crosshair'); if(c)c.setAttribute('visibility','hidden'); clone.querySelector('[data-gesture]')?.remove();
   const xml=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${clone.getAttribute('viewBox')}" width="1600" height="900">${clone.innerHTML}</svg>`;
   return new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
 }
@@ -947,7 +1052,7 @@ function exportCSV(){
 // Datei
 els.pick.addEventListener('click',()=>els.file.click());
 $('changeBtn').addEventListener('click',()=>els.file.click());
-els.file.addEventListener('change',()=>{if(els.file.files[0])loadFile(els.file.files[0])});
+els.file.addEventListener('change',()=>{const f=els.file.files[0];els.file.value='';if(f)loadFile(f)});
 ['dragenter','dragover'].forEach(n=>els.drop.addEventListener(n,e=>{e.preventDefault();els.drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(n=>els.drop.addEventListener(n,e=>{e.preventDefault();els.drop.classList.remove('drag')}));
 els.drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
@@ -985,17 +1090,17 @@ $('csvBtn').addEventListener('click',exportCSV);
 $('printBtn').addEventListener('click',()=>window.print());
 
 // Diagramm
-els.chart.addEventListener('pointermove',chartPointer);
-els.chart.addEventListener('pointerdown',ev=>{chartPointer(ev);chartClick(ev);});
-els.chart.addEventListener('pointerleave',()=>{
-  els.tooltip.classList.add('hidden');
-  const c=els.chart.querySelector('#crosshair'); if(c)c.setAttribute('visibility','hidden');
-});
+function hideSingleTip(){els.tooltip.classList.add('hidden');els.chart.querySelector('#crosshair')?.setAttribute('visibility','hidden');}
+function setSingleRange(r){let a=r.x0,b=r.x1,full=currentXRange.fullMax,span=b-a;if(span>=full){a=0;b=full}else{if(a<0){b-=a;a=0}if(b>full){a-=b-full;b=full}}if(b>a){els.xMin.value=Math.max(0,a).toFixed(5);els.xMax.value=b.toFixed(5)}if(r.y1-r.y0>1e-6){els.yMin.value=r.y0.toFixed(5);els.yMax.value=r.y1.toFixed(5)}render();}
+WBGestures({svg:els.chart,wrap:els.chartWrap,mode:$('singleGesture'),onRange:setSingleRange,onReset:()=>els.resetCrop.click(),onInspect:chartPointer,onLeave:hideSingleTip,onPick:chartClick});
+$('singleGesture').addEventListener('change',()=>{if($('singleGesture').value!=='inspect'&&pickMode)setPickMode(null)});
+$('singleFull').onclick=()=>els.resetCrop.click();
+function switchView(compare){$('singleView').classList.toggle('hidden',compare);$('compareWorkspace').classList.toggle('hidden',!compare);$('singleTab').classList.toggle('active-pick',!compare);$('compareTab').classList.toggle('active-pick',compare);$('singleTab').setAttribute('aria-pressed',String(!compare));$('compareTab').setAttribute('aria-pressed',String(compare));if(compare)window.WBCompare?.render();else if(data)render();}
+$('singleTab').onclick=()=>switchView(false);$('compareTab').onclick=()=>switchView(true);
+$('cmpUseSingle').onclick=()=>{if(data)window.WBCompare.addSingle(currentFile.name,data)};
 if(typeof ResizeObserver!=='undefined'){
-  new ResizeObserver(()=>{if(data)renderChart(renderRows)}).observe(els.chartWrap);
-}else{
-  window.addEventListener('resize',()=>{if(data)renderChart(renderRows)});
-}
+  new ResizeObserver(()=>{if(data&&!$('singleView').classList.contains('hidden'))renderChart(renderRows)}).observe(els.chartWrap);
+}else{window.addEventListener('resize',()=>{if(data&&!$('singleView').classList.contains('hidden'))renderChart(renderRows)});}
 
 // Ein leerer Sollbereich als Startpunkt
 addBand();
@@ -1003,6 +1108,114 @@ addBand();
 })();
 </script>
 
+<script>
+(function(){'use strict';
+const $=id=>document.getElementById(id), E=id=>$('cmp'+id), svg=E('Chart'), wrap=E('Wrap');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const num=el=>el.value.trim()===''?null:Number.isFinite(Number(el.value))?Number(el.value):null;
+const palette=['#2563eb','#d97706','#0d9488','#9333ea','#dc2626','#64748b','#4d7c0f','#be185d','#0369a1','#92400e','#4338ca','#15803d'];
+const dash=['','7 4','2 3','10 3 2 3'];
+let files=[],seq=0,curves=[],prepared=[],bounds=null,stats=[],busy=false,errors=[];
+function message(s){E('Messages').textContent=s;E('Messages').classList.toggle('hidden',!s)}
+function medianStep(rows){const d=[];for(let i=1;i<rows.length;i++){const x=rows[i].elapsedMin-rows[i-1].elapsedMin;if(x>0)d.push(x)}d.sort((a,b)=>a-b);return d.length?d[Math.floor(d.length/2)]:Infinity}
+function addParsed(name,data){if(files.length>=12)throw Error('Maximal 12 Messungen.');const id=++seq;files.push({id,name:name.replace(/\.[^.]+$/,''),original:name,data,active:true,selected:new Set(data.channels),manual:0,gap:medianStep(data.rows)*3,color:palette[(id-1)%palette.length]});}
+async function addFiles(list){if(busy)return;busy=true;E('Add').disabled=true;errors=[];try{for(const file of list){try{const data=WBParser.parseText(WBParser.decodeArrayBuffer(await file.arrayBuffer()),file.name);addParsed(file.name,data)}catch(e){errors.push(file.name+': '+e.message)}}}finally{busy=false;E('Add').disabled=false;E('Files').value='';build();resetCrop(false);render()}}
+function build(){
+  E('Content').classList.toggle('hidden',!files.length);E('Drop').classList.toggle('hidden',!!files.length);
+  E('List').replaceChildren();
+  for(const f of files){const row=document.createElement('div');row.className='cmp-row';row.dataset.id=f.id;
+    row.innerHTML=`<input type="checkbox" class="cmp-active" aria-label="Messung anzeigen" ${f.active?'checked':''}><div class="cmp-name"><input type="text" class="cmp-alias" aria-label="Messung benennen" value="${esc(f.name)}"><div class="muted">${esc(f.original)} · ${fmt(f.data.rows.length,0)} Punkte</div><div class="cmp-status"></div></div><div class="cmp-channels">${f.data.channels.map(ch=>`<label><input type="checkbox" value="${esc(ch)}" ${f.selected.has(ch)?'checked':''}>${esc(ch)}</label>`).join('')}</div><label class="manual-label">Referenz [min]<input class="cmp-manual" type="number" min="0" step="any" value="${f.manual??''}"></label><button class="cmp-remove" type="button" aria-label="Messung entfernen">×</button>`;
+    row.querySelector('.cmp-active').onchange=e=>{f.active=e.target.checked;render()};
+    row.querySelector('.cmp-alias').oninput=e=>{f.name=e.target.value;refreshRef();render()};
+    row.querySelectorAll('.cmp-channels input').forEach(el=>el.onchange=()=>{el.checked?f.selected.add(el.value):f.selected.delete(el.value);render()});
+    row.querySelector('.cmp-manual').oninput=e=>{f.manual=num(e.target);render()};
+    row.querySelector('.cmp-remove').onclick=()=>{files=files.filter(x=>x!==f);build();render()};
+    E('List').append(row);
+  }refreshRef();
+}
+function label(f){return f.name.trim()||f.original}
+function refreshRef(){const old=E('Reference').value;E('Reference').replaceChildren(...files.map(f=>new Option(label(f),String(f.id))));if(files.some(f=>String(f.id)===old))E('Reference').value=old;}
+function selection(f){return E('Mode').value==='channel'?f.data.channels.filter(ch=>ch===E('Channel').value):f.data.channels.filter(ch=>f.selected.has(ch))}
+function meanAt(r,chs){let s=0;for(const c of chs){if(!Number.isFinite(r[c]))return null;s+=r[c]}return chs.length?s/chs.length:null}
+function alignment(f,chs){const rows=f.data.rows,mode=E('Align').value,target=num(E('Target')),tol=num(E('Tol')),stable=num(E('Stable'));
+  if(mode==='start')return 0;
+  if(mode==='manual')return f.manual!==null&&f.manual>=0&&f.manual<=rows.at(-1).elapsedMin?f.manual:null;
+  if(target===null)return null;
+  if(mode==='threshold'){const r=rows.find(r=>chs.every(c=>Number.isFinite(r[c])&&r[c]>=target));return r?r.elapsedMin:null;}
+  if(tol===null||tol<0||stable===null||stable<0)return null;
+  let first=null,prev=null;
+  for(const r of rows){const t=r.elapsedMin,ok=chs.every(c=>Number.isFinite(r[c])&&Math.abs(r[c]-target)<=tol);
+    if(!ok){first=null;prev=null;continue}if(first===null||t-prev>f.gap)first=t;prev=t;if(t-first+1e-9>=stable)return first;
+  }return null;
+}
+function prepare(){curves=[];prepared=[];const mode=E('Mode').value,align=E('Align').value;E('ChannelBox').classList.toggle('hidden',mode!=='channel');
+  E('AlignHelp').textContent=align==='threshold'?'Nullpunkt = erster Messpunkt, an dem alle gewählten Kanäle gleichzeitig die Referenztemperatur erreichen oder überschreiten.':align==='hold'?'Nullpunkt = erster Beginn eines durchgängigen Sollbereichs aller gewählten Kanäle über die Mindestdauer. Messlücken > 3 × typisches Intervall unterbrechen die Phase.':align==='manual'?'Je Messung die Minuten seit Original-Messbeginn eintragen.':'Alle Messungen beginnen bei 0 min. Unterschiedliche Abtastraten bleiben erhalten.';
+  const warnings=[];
+  for(const f of files){const row=E('List').querySelector(`[data-id="${f.id}"]`),st=row?.querySelector('.cmp-status');if(row){row.querySelector('.cmp-manual').disabled=align!=='manual';row.querySelectorAll('.cmp-channels input').forEach(e=>e.disabled=mode==='channel')}
+    let status='Ausgeblendet',warn=false;const chs=selection(f);
+    if(f.active){if(!chs.length){status='Kein passender Kanal';warn=true}else{const a=alignment(f,chs);if(a===null){status='Referenzpunkt nicht gefunden / ungültig';warn=true}else{status=`Nullpunkt bei ${fmt(a,2)} min`;if(align==='threshold'&&a===0)status+=' (bereits bei Messbeginn erreicht)';const p={f,chs,a};prepared.push(p);
+        const specs=mode==='mean'?[{key:'mean',name:'Ø '+chs.join('+'),value:r=>meanAt(r,chs),dash:''}]:chs.map(ch=>({key:ch,name:ch,value:r=>r[ch],dash:mode==='all'?dash[Math.max(0,Number(ch.slice(2))-1)%4]:''}));
+        for(const spec of specs){const pts=f.data.rows.map(r=>({x:r.elapsedMin-a,v:spec.value(r),raw:r.elapsedMin,ts:r.timestamp}));curves.push({...spec,p,pts,label:`${label(f)} · ${spec.name}`,color:f.color});}
+      }}if(warn)warnings.push(label(f)+': '+status)}
+    if(st){st.textContent=status;st.classList.toggle('warn',warn)}
+  }return warnings;
+}
+function niceStep(r){if(!(r>0))return 1;const a=r/7,p=10**Math.floor(Math.log10(a)),n=a/p;return (n<1.5?1:n<3?2:n<7?5:10)*p}
+function limits(){let x0=Infinity,x1=-Infinity;for(const c of curves){x0=Math.min(x0,c.pts[0].x);x1=Math.max(x1,c.pts.at(-1).x)}if(!E('Pre').checked)x0=Math.max(0,x0);if(!Number.isFinite(x0)||x1<x0)return null;if(x1===x0)x1=x0+1e-6;
+  const full0=x0,full1=x1;let a=num(E('X0')),b=num(E('X1'));x0=a===null?x0:Math.max(x0,a);x1=b===null?x1:Math.min(x1,b);if(!(x1>x0)){x0=full0;x1=full1;return {x0,x1,full0,full1,invalid:true}}return {x0,x1,full0,full1};}
+function render(){const warn=prepare();bounds=limits();if(bounds?.invalid)warn.push('Ungültiger X-Ausschnitt: Gesamtzeit angezeigt.');draw();calcStats();message([...errors,...warn].join(' · '));}
+function visiblePts(c){return c.pts.filter(p=>p.x>=bounds.x0-1e-9&&p.x<=bounds.x1+1e-9&&Number.isFinite(p.v))}
+function draw(){svg.removeAttribute('data-plot');E('Tip').classList.add('hidden');const w=Math.max(280,wrap.clientWidth),h=Math.max(280,wrap.clientHeight),m={l:64,r:18,t:22,b:50};svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  E('Legend').innerHTML='';E('Range').textContent='';if(!bounds||!curves.length){svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#6b7785">Keine vergleichbaren Messungen</text>';return;}
+  let lo=Infinity,hi=-Infinity;for(const c of curves)for(const p of visiblePts(c)){lo=Math.min(lo,p.v);hi=Math.max(hi,p.v)}
+  const target=num(E('Target')),tol=num(E('Tol')),band=E('Band').checked&&target!==null&&tol!==null&&tol>=0;
+  if(!Number.isFinite(lo)){svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="#6b7785">Keine Messpunkte im Ausschnitt</text>';return;}
+  if(band){lo=Math.min(lo,target-tol);hi=Math.max(hi,target+tol)}const pad=Math.max(1,(hi-lo)*.05);let y0=num(E('Y0'))??lo-pad,y1=num(E('Y1'))??hi+pad;if(!(y1>y0)){y0=lo-pad;y1=hi+pad;E('Range').textContent='Ungültige Y-Grenzen · '}
+  const factor=E('Unit').value==='h'?1/60:1,xMin=bounds.x0*factor,xMax=bounds.x1*factor,px=x=>m.l+(x*factor-xMin)/(xMax-xMin)*(w-m.l-m.r),py=y=>m.t+(y1-y)/(y1-y0)*(h-m.t-m.b);
+  const parts=[`<rect width="${w}" height="${h}" fill="white"/><defs><clipPath id="cmpClip"><rect x="${m.l}" y="${m.t}" width="${w-m.l-m.r}" height="${h-m.t-m.b}"/></clipPath></defs>`];
+  if(band){const a=Math.max(y0,target-tol),b=Math.min(y1,target+tol);if(b>a)parts.push(`<rect x="${m.l}" y="${py(b)}" width="${w-m.l-m.r}" height="${py(a)-py(b)}" fill="#dbeafe"/>`)}
+  if(E('Hold').checked){const a=Math.max(bounds.x0,num(E('Hold0'))??Infinity),b=Math.min(bounds.x1,num(E('Hold1'))??-Infinity);if(b>a)parts.push(`<rect x="${px(a)}" y="${m.t}" width="${px(b)-px(a)}" height="${h-m.t-m.b}" fill="#64748b" opacity=".09"/>`)}
+  const xs=niceStep(xMax-xMin),ys=niceStep(y1-y0);for(let i=0,x=Math.ceil(xMin/xs)*xs;i<30&&x<=xMax+xs*1e-7;i++,x+=xs){const xx=px(x/factor);parts.push(`<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${h-m.b}" stroke="#eef1f4"/><text x="${xx}" y="${h-m.b+19}" text-anchor="middle" font-size="11" fill="#66727e">${fmt(x,Math.max(0,Math.min(6,-Math.floor(Math.log10(xs)))))}</text>`)}
+  for(let i=0,y=Math.ceil(y0/ys)*ys;i<30&&y<=y1+ys*1e-7;i++,y+=ys){const yy=py(y);parts.push(`<line x1="${m.l}" x2="${w-m.r}" y1="${yy}" y2="${yy}" stroke="#e6ebef"/><text x="${m.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#66727e">${fmt(y,Math.max(0,Math.min(6,-Math.floor(Math.log10(ys)))))}</text>`)}
+  parts.push(`<path d="M ${m.l} ${m.t} V ${h-m.b} H ${w-m.r}" fill="none" stroke="#77838f"/><text x="${(m.l+w-m.r)/2}" y="${h-10}" text-anchor="middle" font-size="12" fill="#44505c">Zeit [${E('Unit').value}]</text><text transform="translate(15 ${(m.t+h-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#44505c">Temperatur [°C]</text><g clip-path="url(#cmpClip)">`);
+  if(bounds.x0<0&&bounds.x1>0)parts.push(`<line x1="${px(0)}" x2="${px(0)}" y1="${m.t}" y2="${h-m.b}" stroke="#64748b" stroke-dasharray="5 4"/>`);
+  for(const c of curves){let run=[],d='';function flush(){if(!run.length)return;const ds=WBParser.minMaxDownsample(run,['v'],1800);d+=ds.map((p,i)=>`${i?'L':'M'}${px(p.x).toFixed(2)} ${py(p.v).toFixed(2)}`).join(' ');if(ds.length===1)d+=` l .1 0`;run=[]}
+    const pts=c.pts;for(let i=0;i<pts.length;i++){const p=pts[i];if(p.x<bounds.x0&&(i+1>=pts.length||pts[i+1].x<bounds.x0))continue;if(p.x>bounds.x1&&(i===0||pts[i-1].x>bounds.x1))break;if(!Number.isFinite(p.v)){flush();continue}if(run.length&&p.x-run.at(-1).x>c.p.f.gap)flush();run.push(p)}flush();parts.push(`<path d="${d}" fill="none" stroke="${c.color}" stroke-width="${String(c.p.f.id)===E('Reference').value?2.3:1.6}" stroke-dasharray="${c.dash}" vector-effect="non-scaling-stroke"/>`)}
+  parts.push(`</g><line id="cmpCross" x1="0" x2="0" y1="${m.t}" y2="${h-m.b}" stroke="#64748b" stroke-dasharray="4 4" visibility="hidden"/>`);svg.innerHTML=parts.join('');svg.dataset.plot=JSON.stringify({w,h,m,xMin,xMax,y0,y1,factor});
+  E('Range').textContent+=`${prepared.length} Messung(en) · ${curves.length} Kurve(n) · ${fmt(xMin,2)} bis ${fmt(xMax,2)} ${E('Unit').value}`;
+  E('Legend').innerHTML=curves.map(c=>`<span class="legend-item"><svg width="24" height="10" aria-hidden="true"><line x1="0" y1="5" x2="24" y2="5" stroke="${c.color}" stroke-width="2" stroke-dasharray="${c.dash}"/></svg>${esc(c.label)}${String(c.p.f.id)===E('Reference').value?' (Ref.)':''}</span>`).join('');
+}
+function statFor(c,a,b){let n=0,s=0,min=Infinity,max=-Infinity;for(const p of c.pts)if(p.x>=a-1e-9&&p.x<=b+1e-9&&Number.isFinite(p.v)){n++;s+=p.v;min=Math.min(min,p.v);max=Math.max(max,p.v)}return {n,min:n?min:null,max:n?max:null,mean:n?s/n:null,span:n?max-min:null}}
+function spread(p,a,b){if(p.chs.length<2)return [null,null];let n=0,s=0,max=-Infinity;for(const r of p.f.data.rows){const x=r.elapsedMin-p.a;if(x<a||x>b)continue;const vals=p.chs.map(ch=>r[ch]);if(!vals.every(Number.isFinite))continue;const d=Math.max(...vals)-Math.min(...vals);n++;s+=d;max=Math.max(max,d)}return n?[max,s/n]:[null,null]}
+function bandTime(c,a,b,target,tol){if(target===null||tol===null||tol<0)return null;let total=0,valid=0;for(let i=1;i<c.pts.length;i++){const p=c.pts[i-1],q=c.pts[i],dt=q.x-p.x;if(dt<=0||dt>c.p.f.gap||!Number.isFinite(p.v)||!Number.isFinite(q.v))continue;const overlap=Math.max(0,Math.min(b,q.x)-Math.max(a,p.x));if(!overlap)continue;valid++;if(Math.abs(p.v-target)<=tol&&Math.abs(q.v-target)<=tol)total+=overlap}return valid?total:null}
+function calcStats(){stats=[];E('Stats').replaceChildren();E('StatNote').textContent='';if(!bounds)return;let a=bounds.x0,b=bounds.x1;if(E('Hold').checked){const h0=num(E('Hold0')),h1=num(E('Hold1'));if(h0===null||h1===null||h1<=h0){E('StatNote').textContent='Ungültige Haltephase. Bitte Von/Bis prüfen.';return}a=Math.max(a,h0);b=Math.min(b,h1)}if(b<a){E('StatNote').textContent='Keine Überlappung mit der Haltephase.';return}E('StatNote').textContent=`Statistikfenster: ${fmt(a,2)} bis ${fmt(b,2)} min (${fmt(b-a,2)} min).`;
+  for(const c of curves){const s=statFor(c,a,b),ref=curves.find(r=>String(r.p.f.id)===E('Reference').value&&r.key===c.key);let diff=null;
+    if(ref){const ca=Math.max(a,c.pts[0].x,ref.pts[0].x),cb=Math.min(b,c.pts.at(-1).x,ref.pts.at(-1).x);if(cb>=ca){const x=statFor(c,ca,cb),y=statFor(ref,ca,cb);if(x.n&&y.n)diff=x.mean-y.mean}}
+    const [maxD,meanD]=spread(c.p,a,b),target=num(E('Target')),tol=num(E('Tol'));const reached=target===null?null:c.p.f.data.rows.find(r=>c.p.chs.every(ch=>Number.isFinite(r[ch])&&r[ch]>=target))?.elapsedMin??null;const vals=[c.label,c.p.a,reached,s.n,s.min,s.max,s.mean,s.span,bandTime(c,a,b,target,tol),target!==null&&s.max!==null?Math.max(0,s.max-target):null,diff,maxD,meanD];stats.push(vals);const tr=document.createElement('tr');tr.innerHTML=vals.map((v,i)=>`<td>${i===0?esc(v):fmt(v,i===3?0:2)}</td>`).join('');E('Stats').append(tr);
+  }
+}
+function nearest(c,x){const pts=c.pts;if(x<pts[0].x||x>pts.at(-1).x)return null;let l=0,h=pts.length-1;while(l<h){const m=(l+h)>>1;if(pts[m].x<x)l=m+1;else h=m}const a=pts[Math.max(0,l-1)],b=pts[l],p=Math.abs(a.x-x)<Math.abs(b.x-x)?a:b;return Math.abs(p.x-x)<=c.p.f.gap/2&&Number.isFinite(p.v)?p:null}
+function inspect(e){const p=JSON.parse(svg.dataset.plot||'null');if(!p)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*p.w,y=(e.clientY-r.top)/r.height*p.h;if(x<p.m.l||x>p.w-p.m.r||y<p.m.t||y>p.h-p.m.b){leave();return}const t=(p.xMin+(x-p.m.l)/(p.w-p.m.l-p.m.r)*(p.xMax-p.xMin))/p.factor;const cross=$('cmpCross');cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('visibility','visible');E('Tip').innerHTML=`<strong>${fmt(t,2)} min</strong>`+curves.map(c=>{const q=nearest(c,t);return q?`<br>${esc(c.label)}: <strong>${fmt(q.v,1)} °C</strong>`:''}).join('');E('Tip').classList.remove('hidden');E('Tip').style.left=Math.max(5,Math.min(r.width-E('Tip').offsetWidth-5,x/p.w*r.width+8))+'px';E('Tip').style.top='8px'}
+function leave(){E('Tip').classList.add('hidden');$('cmpCross')?.setAttribute('visibility','hidden')}
+function resetCrop(redraw=true){for(const k of ['X0','X1','Y0','Y1'])E(k).value='';if(redraw)render()}
+function setRange(r){if(!bounds)return;let a=r.x0,b=r.x1;const span=b-a,full=bounds.full1-bounds.full0;if(span>=full){a=bounds.full0;b=bounds.full1}else{if(a<bounds.full0){b+=bounds.full0-a;a=bounds.full0}if(b>bounds.full1){a-=b-bounds.full1;b=bounds.full1}}if(b>a){E('X0').value=a.toFixed(5);E('X1').value=b.toFixed(5)}if(r.y1-r.y0>1e-6){E('Y0').value=r.y0.toFixed(5);E('Y1').value=r.y1.toFixed(5)}render()}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function csv(rows,name){const cell=v=>{if(v===null||v===undefined)return '';if(typeof v==='number')return String(v).replace('.',',');let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download(new Blob(['\uFEFF',rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),name)}
+function svgBlob(){const clone=svg.cloneNode(true);clone.querySelector('#cmpCross')?.remove();clone.querySelector('[data-gesture]')?.remove();const p=JSON.parse(svg.dataset.plot||'null');if(!p)return null;const rows=curves.map(c=>c.label+(String(c.p.f.id)===E('Reference').value?' (Ref.)':''));const extra=28+rows.length*18;const width=Math.max(p.w,Math.min(1600,Math.max(...rows.map(s=>s.length*7+50),p.w)));const legend=rows.map((s,i)=>`<line x1="16" x2="38" y1="${p.h+22+i*18}" y2="${p.h+22+i*18}" stroke="${curves[i].color}" stroke-width="2" stroke-dasharray="${curves[i].dash}"/><text x="46" y="${p.h+26+i*18}" font-size="12" fill="#17202a">${esc(s)}</text>`).join('');return new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${p.h+extra}" viewBox="0 0 ${width} ${p.h+extra}"><rect width="100%" height="100%" fill="white"/>${clone.innerHTML}${legend}</svg>`],{type:'image/svg+xml;charset=utf-8'})}
+E('Add').onclick=E('Pick').onclick=()=>E('Files').click();E('Files').onchange=e=>addFiles([...e.target.files]);E('Clear').onclick=()=>{files=[];errors=[];build();render()};
+E('Drop').onkeydown=e=>{if(e.target===E('Drop')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();E('Files').click()}};
+$('compareWorkspace').addEventListener('dragover',e=>{e.preventDefault();E('Drop').classList.add('drag')});$('compareWorkspace').addEventListener('dragleave',()=>E('Drop').classList.remove('drag'));$('compareWorkspace').addEventListener('drop',e=>{e.preventDefault();E('Drop').classList.remove('drag');addFiles([...e.dataTransfer.files])});
+for(const k of ['Mode','Channel','Align','Unit','Target','Tol','Stable','Reference','Band','Pre','X0','X1','Y0','Y1','Hold','Hold0','Hold1']){const el=E(k);el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{if(['Mode','Channel','Align','Pre'].includes(k))resetCrop(false);render()})}
+E('Reset').onclick=()=>resetCrop();E('Print').onclick=()=>window.print();E('Svg').onclick=()=>{const b=svgBlob();if(b)download(b,'WB_Vergleich.svg')};E('Png').onclick=()=>{const b=svgBlob();if(!b)return;const url=URL.createObjectURL(b),img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(2,4000/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>{if(b)download(b,'WB_Vergleich.png')})};img.onerror=()=>URL.revokeObjectURL(url);img.src=url};
+E('Csv').onclick=()=>{if(!bounds)return;const rows=[['Messung','Datei','Kurve','Zeit_rel_min','Zeit_original_min','Zeitstempel','Temperatur_C']];for(const c of curves)for(const p of visiblePts(c))rows.push([label(c.p.f),c.p.f.original,c.key,p.x,p.raw,p.ts,p.v]);csv(rows,'WB_Vergleich_Messwerte.csv')};
+E('StatsCsv').onclick=()=>csv([['Messung / Kurve','Referenz ab min','Ziel erreicht min','Punkte','Min C','Max C','Mittel C','Spanne K','Zeit im Band min','Ueber Soll K','Delta Mittel zur Referenz K','Max Kanal-DeltaT K','Mittel Kanal-DeltaT K'],...stats],'WB_Vergleich_Statistik.csv');
+WBGestures({svg,wrap,mode:E('Gesture'),onRange:setRange,onReset:()=>resetCrop(),onInspect:inspect,onLeave:leave});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!wrap.closest('.hidden')&&files.length)draw()}).observe(wrap);else window.addEventListener('resize',()=>{if(files.length)draw()});
+window.WBCompare={addSingle(name,data){try{addParsed(name,data);build();resetCrop(false);render()}catch(e){message(e.message)}},render};
+})();
+
+</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
