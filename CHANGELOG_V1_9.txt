@@ -1,0 +1,22 @@
+V1.9 – Referenzvergleich und speicherbare Vergleichsprojekte
+===============================================================
+
+Neu:
+- Punktweise ΔT-Kurven zur ausgewählten Referenzmessung in einem separaten Diagramm.
+- Lineare Zeitinterpolation der Referenz bei unterschiedlichen Abtastraten.
+- Keine Interpolation über erkannte Messlücken.
+- Frei einstellbares Toleranzband um die tatsächliche Referenzkurve.
+- Referenztoleranz wird auch im ΔT-Diagramm um 0 K dargestellt.
+- ΔT-Export als CSV sowie separates PNG/SVG.
+- Vergleich speichern als *.wbcompare.json inklusive geparster Messdaten und Einstellungen.
+- Vergleichsprojekt vollständig wieder laden, ohne die ursprünglichen Loggerdateien erneut auszuwählen.
+
+Beibehalten:
+- V1.8 Zoom/Pan, Mehrdateivergleich, Zeitachsen-Ausrichtung und Vergleichsstatistik.
+- V1.7 X-/Y-Beschneidung.
+- V1.6 Importlogik und sämtliche 15 CH1–CH4-Kombinationen.
+- Originalmessdateien werden nicht verändert und nicht hochgeladen.
+
+Technischer Hinweis:
+Die gespeicherte Vergleichsprojektdatei enthält einen Snapshot der bereits geparsten
+Messwerte. Sie ist kein 1:1-Archiv der ursprünglichen TXT/CSV-Dateibytes.
